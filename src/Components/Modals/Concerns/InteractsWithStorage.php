@@ -17,6 +17,7 @@ trait InteractsWithStorage
     {
         $directories = Media::query()->select('directory')
             ->whereNotNull('directory')
+            ->where('directory', '!=', '')
             ->distinct()
             ->get()
             ->pluck('directory')

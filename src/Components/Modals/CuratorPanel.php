@@ -167,7 +167,16 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
     public function getFiles(int $page = 0, bool $excludeSelected = false): array
     {
         $files = Media::query()
-            ->where('directory', $this->directory)
+            ->when($this->directory === null, function ($query) {
+                // When viewing root, show files with null or empty directory
+                return $query->where(function ($q) {
+                    $q->whereNull('directory')
+                        ->orWhere('directory', '');
+                });
+            }, function ($query) {
+                // When viewing a specific directory, match exactly
+                return $query->where('directory', $this->directory);
+            })
             ->when(filament()->hasTenancy() && $this->isTenantAware, fn ($query) => $query->where($this->tenantOwnershipRelationshipName.'_id', filament()->getTenant()->id))
 //            ->when($this->selected, function ($query, $selected) {
 //                $selected = collect($selected)->pluck('id')->toArray();
@@ -236,7 +245,15 @@ class CuratorPanel extends Component implements HasActions, HasSchemas
             $this->files = $this->getFiles();
         } else {
             $this->files = App::make(Media::class)
-                ->when($this->isLimitedToDirectory, fn ($query) => $query->where('directory', $this->directory))
+                ->when($this->isLimitedToDirectory, function ($query) {
+                    if ($this->directory === null) {
+                        return $query->where(function ($q) {
+                            $q->whereNull('directory')
+                                ->orWhere('directory', '');
+                        });
+                    }
+                    return $query->where('directory', $this->directory);
+                })
                 ->where('name', 'like', '%'.$this->search.'%')
                 ->orWhere('title', 'like', '%'.$this->search.'%')
                 ->orWhere('alt', 'like', '%'.$this->search.'%')
