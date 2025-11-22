@@ -18,18 +18,6 @@
     grid-gap: var(--grid-layout-gap);
 }
 
-@screen md {
-    .curator-grid-container {
-        --grid-column-count: 2;
-    }
-}
-
-@screen lg {
-    .curator-grid-container {
-        --grid-column-count: 3;
-    }
-}
-
 .checkered {
     background-color: var(--gray-200);
     background-image:
