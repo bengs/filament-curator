@@ -5,11 +5,13 @@ declare(strict_types=1);
 return [
     'curation_formats' => Awcodes\Curator\Enums\PreviewableExtensions::toArray(),
     'default_disk' => env('CURATOR_DEFAULT_DISK', 'public'),
+    'default_directory' => null,
     'default_visibility' => 'public',
     'features' => [
         'curations' => true,
         'file_swap' => true,
         'directory_restriction' => false,
+        'preserve_file_names' => false,
         'tenancy' => [
             'enabled' => false,
             'relationship_name' => null,

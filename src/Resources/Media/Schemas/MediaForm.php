@@ -6,8 +6,8 @@ namespace Awcodes\Curator\Resources\Media\Schemas;
 
 use Awcodes\Curator\Components\Forms\CuratorEditor;
 use Awcodes\Curator\Components\Forms\Uploader;
-use Awcodes\Curator\Config\CuratorManager;
 use Awcodes\Curator\CuratorPlugin;
+use Awcodes\Curator\Facades\Curator;
 use Exception;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\App;
 
 class MediaForm
 {
@@ -33,7 +34,7 @@ class MediaForm
                         Section::make(trans('curator::forms.sections.file'))
                             ->hiddenOn('edit')
                             ->schema([
-                                static::getUploaderField()
+                                App::make(config('curator.resource.schemas.form'))::getUploaderField()
                                     ->required(),
                             ]),
                         Tabs::make('image')
@@ -69,7 +70,7 @@ class MediaForm
                                 Tab::make(trans('curator::forms.sections.replace'))
                                     ->visible(fn () => CuratorPlugin::get()->supportsFileSwap())
                                     ->schema([
-                                        static::getUploaderField()
+                                        App::make(config('curator.resource.schemas.form'))::getUploaderField()
                                             ->helperText(trans('curator::forms.sections.upload_new_helper')),
                                     ]),
                             ]),
@@ -92,9 +93,7 @@ class MediaForm
                 Group::make()
                     ->schema([
                         Section::make(trans('curator::forms.sections.meta'))
-                            ->schema(
-                                static::getAdditionalInformationFormSchema()
-                            ),
+                            ->schema(App::make(config('curator.resource.schemas.form'))::getAdditionalInformationFormSchema()),
                     ])->columnSpan([
                         'md' => 'full',
                         'lg' => 1,
@@ -135,23 +134,21 @@ class MediaForm
     /** @throws Exception */
     public static function getUploaderField(): Uploader
     {
-        $config = app(CuratorManager::class);
-
         return Uploader::make('file')
-            ->acceptedFileTypes($config->getAcceptedFileTypes())
-            ->directory($config->getDirectory())
-            ->disk($config->getDiskName())
+            ->acceptedFileTypes(Curator::getAcceptedFileTypes())
+            ->directory(Curator::getDirectory())
+            ->disk(Curator::getDiskName())
             ->hiddenLabel()
-            ->minSize($config->getMinSize())
+            ->minSize(Curator::getMinSize())
             ->maxFiles(1)
-            ->maxSize($config->getMaxSize())
+            ->maxSize(Curator::getMaxSize())
             ->panelAspectRatio('24:9')
-            ->preserveFilenames($config->shouldPreserveFilenames())
-            ->visibility($config->getVisibility())
+            ->preserveFilenames(Curator::shouldPreserveFilenames())
+            ->visibility(Curator::getVisibility())
             ->storeFileNamesIn('originalFilename')
-            ->imageCropAspectRatio($config->getImageCropAspectRatio())
-            ->imageResizeMode($config->getImageResizeMode())
-            ->imageResizeTargetWidth($config->getImageResizeTargetWidth())
-            ->imageResizeTargetHeight($config->getImageResizeTargetHeight());
+            ->imageCropAspectRatio(Curator::getImageCropAspectRatio())
+            ->imageResizeMode(Curator::getImageResizeMode())
+            ->imageResizeTargetWidth(Curator::getImageResizeTargetWidth())
+            ->imageResizeTargetHeight(Curator::getImageResizeTargetHeight());
     }
 }
